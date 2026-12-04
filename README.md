@@ -12,7 +12,7 @@ or host the repo on GitHub Pages.
 | 🎮 `tetris.html` | Tetris in the browser, works on phones | This README |
 | 🐍 `tetris.py` | Tetris in the terminal (Python) | This README |
 | ⏱ `rubiks.html` | **Cube Lab**: speedcubing timer with WCA-style scrambles, plus a notation trainer | [CUBE_LAB.md](CUBE_LAB.md) |
-| 📚 `algorithms.html` | **Alg Trainer**: learn 2-Look, OLL and PLL, track progress, drill recognition | [CUBE_LAB.md](CUBE_LAB.md) |
+| 📚 `algorithms.html` | **Alg Trainer**: learn 2-Look, OLL, PLL, F2L, 2x2 Ortega and Roux with a picture for every move, track progress, drill recognition | [CUBE_LAB.md](CUBE_LAB.md) |
 | 🔷 `skewb.html` | **Skewb Lab**: Skewb notation trainer, a 3-algorithm beginner method, and a coach | [CUBE_LAB.md](CUBE_LAB.md) |
 | ⬟ `megaminx.html` | **Megaminx Lab**: Megaminx notation trainer and a beginner method | [CUBE_LAB.md](CUBE_LAB.md) |
 | 📡 `smartcube.html` | **Smart Cube**: Bluetooth smart cubes (or keyboard), CFOP splits, case recognition, replays | [CUBE_LAB.md](CUBE_LAB.md) |

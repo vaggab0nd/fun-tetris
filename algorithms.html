@@ -126,6 +126,7 @@
 
         @media (max-width: 600px) {
             .tabs { grid-template-columns: 1fr 1fr; }
+            .progress { grid-template-columns: 1fr 1fr; }
         }
 
         .tab {
@@ -296,6 +297,42 @@
 
         .note { font-size: 0.85em; opacity: 0.75; margin-top: 8px; }
 
+        /* Step-by-step pictures (one per move) */
+        .steps-head { margin: 12px 0 4px; color: #764ba2; font-size: 1em; }
+        .move-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+            gap: 6px;
+            max-height: 340px;
+            overflow-y: auto;
+            padding: 2px;
+        }
+        .move-step {
+            margin: 0;
+            background: #f8f9fa;
+            border: 2px solid #d0d4f0;
+            border-radius: 8px;
+            padding: 4px;
+            text-align: center;
+            font-size: 0.72em;
+            line-height: 1.25;
+        }
+        .move-step b { font-size: 1.35em; }
+        .move-step.done { border-color: #2f9e44; background: #ebfbee; }
+        .move-num {
+            display: inline-block;
+            min-width: 1.5em;
+            border-radius: 9px;
+            background: #764ba2;
+            color: #fff;
+            font-weight: bold;
+        }
+        .case .goal { width: 100%; height: 150px; }
+        .goal-pic { max-width: 170px; }
+        .goal-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        .goal-row twisty-player { width: 200px; height: 170px; }
+        .alg-hint { font-size: 0.8em; opacity: 0.8; margin-top: 4px; }
+
         .warn {
             display: none;
             background: #fff3bf;
@@ -314,9 +351,11 @@
         </header>
 
         <p class="intro">
-            Learn to solve the last layer like speedcubers do. Tap any case to watch it on a 3D cube,
-            then mark it <b>Learning</b> or <b>Learned</b>. Your progress is saved on this device.
-            In the pictures the top colour is <b>white</b>; it works exactly the same with yellow on top.
+            Learn the algorithms speedcubers use: the CFOP last layer (2-Look, OLL, PLL) and F2L, a fast
+            2x2 method, and a taste of Roux. Tap any case to watch it on a 3D cube and to see a
+            <b>picture for every move</b>, then mark it <b>Learning</b> or <b>Learned</b>. Your progress is
+            saved on this device. In the pictures the top colour is <b>white</b>; it works exactly the same
+            with yellow on top.
         </p>
 
         <div class="warn" id="loadWarn">
@@ -329,6 +368,9 @@
             <button class="tab active" data-tab="twolook">🌱 2-Look</button>
             <button class="tab" data-tab="oll">🟡 OLL (57)</button>
             <button class="tab" data-tab="pll">🔄 PLL (21)</button>
+            <button class="tab" data-tab="f2l">🧩 F2L (41)</button>
+            <button class="tab" data-tab="ortega">🟧 2x2 Ortega</button>
+            <button class="tab" data-tab="roux">🅡 Roux</button>
             <button class="tab" data-tab="drill">🎯 Drill</button>
         </div>
 
@@ -387,6 +429,64 @@
             <div id="pllGroups"></div>
         </section>
 
+        <!-- ============ F2L ============ -->
+        <section class="panel" id="panel-f2l">
+            <div class="card">
+                <h2>F2L: First Two Layers</h2>
+                <p class="tip">
+                    After the cross, CFOP solves the first two layers four times over: each time it joins one
+                    <b>corner</b> with its <b>edge</b> (a "pair") and puts them into a slot together. Most people
+                    learn this by feel first, and these are the 41 ways a pair can sit, each with a good way to
+                    solve it. They're all for the <b>front-right</b> slot; for another slot, turn the cube so that
+                    slot is at the front right. In the pictures the cross is on the bottom (yellow) and the grey
+                    pieces don't matter yet.
+                </p>
+                <p class="tip">
+                    New to it? Learn the 4 <b>easy inserts</b> first: every other case just sets one of them up.
+                    The case numbers are this page's own; other websites number them differently.
+                </p>
+                <div class="row">
+                    <label for="f2lFilter">Show</label>
+                    <select id="f2lFilter" class="filter" data-set="f2l">
+                        <option value="all">All cases</option>
+                        <option value="0">Not started</option>
+                        <option value="1">Learning</option>
+                        <option value="2">Learned</option>
+                    </select>
+                </div>
+            </div>
+            <div id="f2lGroups"></div>
+        </section>
+
+        <!-- ============ 2x2 ORTEGA ============ -->
+        <section class="panel" id="panel-ortega">
+            <div class="card">
+                <h2>2x2: the Ortega method</h2>
+                <p class="tip">
+                    A fast 2x2 method that only needs <b>13 algorithms</b> (CLL needs 42), done in 3 steps:
+                    make one face, make the opposite face, then fix both layers at once. Lots of good
+                    2x2 solvers use it on the way to CLL and EG, and it's quicker than solving a 2x2 like
+                    the corners of a 3x3.
+                </p>
+            </div>
+            <div id="ortegaSteps"></div>
+        </section>
+
+        <!-- ============ ROUX ============ -->
+        <section class="panel" id="panel-roux">
+            <div class="card">
+                <h2>A taste of Roux</h2>
+                <p class="tip">
+                    Roux (say "roo") is a speedsolving method that some of the world's fastest cubers use. It
+                    uses fewer moves than CFOP and lots of <b>M</b> moves (the middle slice, turned like <b>L</b>).
+                    You build a 1x2x3 block on the left, another on the right, solve the top corners, and
+                    finish with the six edges that are left, using only <b>M</b> and <b>U</b>.
+                    This tab covers the "2-look" way in: just 13 algorithms.
+                </p>
+            </div>
+            <div id="rouxSteps"></div>
+        </section>
+
         <!-- ============ DRILL ============ -->
         <section class="panel" id="panel-drill">
             <div class="card">
@@ -403,6 +503,9 @@
                         <option value="twolook">2-Look set</option>
                         <option value="oll">All OLL</option>
                         <option value="pll">All PLL</option>
+                        <option value="f2l">All F2L</option>
+                        <option value="ortega">2x2 Ortega</option>
+                        <option value="roux">Roux</option>
                     </select>
                     <span class="score">Score: <span id="drillScore">0 / 0</span></span>
                 </div>
@@ -441,6 +544,9 @@
             experimental-setup-anchor="end"></twisty-player>
         <div class="big-alg" id="dlgAlg"></div>
         <p class="setup" id="dlgSetup"></p>
+        <h3 class="steps-head">Step by step</h3>
+        <p class="note" style="margin-top:0">Hold your cube like the first picture, then follow the arrows.</p>
+        <div class="move-steps" id="dlgSteps"></div>
         <div class="status-choice" id="dlgStatus"></div>
     </dialog>
 
@@ -448,6 +554,10 @@
         import "./js/nav.js";
         import { checkAchievements } from "./js/progress.js";
         import { OLL_GROUPS, OLL_ALGS, OLL_NICKNAMES, PLL_GROUPS, PLL_ALGS } from "./js/cube-algs.js";
+        import {
+            F2L_GROUPS, ORTEGA_OLL, ORTEGA_PBL, ROUX_CORNER_SWAPS, ROUX_EO, ROUX_EP,
+        } from "./js/method-algs.js";
+        import { renderMoveSteps, cubeSvg } from "./js/move-pictures.js";
 
         // Every case, keyed by id. Status is shared wherever a case appears (e.g. T-Perm in 2-Look and PLL).
         const CASES = {};
@@ -517,6 +627,133 @@
         ];
         const TWO_LOOK_IDS = TWO_LOOK_STEPS.flatMap((s) => s.ids);
 
+        // ---------- F2L ----------
+        let f2lNumber = 0;
+        const F2L_STEPS = F2L_GROUPS.map((g) => ({
+            title: g.title,
+            tip: g.tip,
+            stickering: "F2L",
+            ids: g.algs.map((alg) => {
+                const id = "f2l-" + ++f2lNumber;
+                CASES[id] = { id, set: "f2l", name: `F2L ${f2lNumber}`, group: g.title, alg, stickering: "F2L", view: "3D" };
+                return id;
+            }),
+        }));
+
+        // ---------- 2x2 Ortega ----------
+        for (const [id, name, alg] of ORTEGA_OLL) {
+            CASES[id] = { id, set: "ortega", name, group: "2x2 Ortega · top face", alg, stickering: "OLL", puzzle: "2x2x2" };
+        }
+        for (const [id, name, alg] of ORTEGA_PBL) {
+            CASES[id] = { id, set: "ortega", name, group: "2x2 Ortega · both layers (PBL)", alg, stickering: "full", puzzle: "2x2x2", view: "2D" };
+        }
+        // Where to hold the bars, shown on each PBL card.
+        const PBL_HINTS = Object.fromEntries(ORTEGA_PBL.map(([id, , , top, bottom, topBar, bottomBar]) => {
+            const parts = [];
+            if (topBar && topBar === bottomBar) parts.push(`both bars at the ${topBar}`);
+            else {
+                if (topBar) parts.push(`top bar on the ${topBar}`);
+                if (bottomBar) parts.push(`bottom bar at the ${bottomBar}`);
+            }
+            if (!parts.length) parts.push(top === "diag" && bottom === "diag" ? "no bars anywhere" : "no bar on top");
+            return [id, "Hold: " + parts.join(", ")];
+        }));
+        // A 2x2 with just the top face coloured: what step 1 is aiming for.
+        const ONE_FACE = "U".repeat(9) + ".".repeat(45);
+        const ORTEGA_STEPS = [
+            {
+                title: "Make one face",
+                tip: "Pick a colour (many people pick white or yellow) and make that whole face one colour, by feel. " +
+                    "The sides <b>don't</b> need to match, which is what makes it quick. Then turn the cube over so " +
+                    "that face is on the <b>bottom</b>.",
+                ids: [],
+                goalSvg: cubeSvg(ONE_FACE, { size: 2 }),
+            },
+            {
+                title: "Make the top face",
+                tip: "Make the top one colour too, again without caring about the sides. Find the shape the top colour " +
+                    "makes and hold it like the picture. These are the same 7 shapes as step 2 of 2-Look on a 3x3, " +
+                    "with shorter 2x2 algorithms. Start with <b>Sune</b> and <b>Anti-Sune</b>.",
+                ids: ORTEGA_OLL.map(([id]) => id),
+                stickering: "OLL",
+            },
+            {
+                title: "Fix both layers (PBL)",
+                tip: "Now look at the sides of the <b>top</b> and the <b>bottom</b> layer. A layer with one side all matching " +
+                    "(a <b>bar</b>) has an <b>adjacent</b> swap; each card says where to hold the bar. No bar at all is a " +
+                    "<b>diagonal</b> swap. A layer that's already done counts as solved; if only the bottom is wrong, " +
+                    "turn the cube over and use the top algorithm. The pictures show the whole cube unfolded so you can " +
+                    "see the bottom too.",
+                ids: ORTEGA_PBL.map(([id]) => id),
+                stickering: "full",
+            },
+        ];
+
+        // ---------- Roux ----------
+        for (const [id, name, alg] of ROUX_CORNER_SWAPS) {
+            CASES[id] = { id, set: "roux", name, group: "Roux · corners (CMLL)", alg, stickering: "CMLL" };
+        }
+        for (const [id, name, alg] of ROUX_EO) {
+            CASES[id] = { id, set: "roux", name, group: "Roux · flip the edges", alg, stickering: "L6EO", view: "3D" };
+        }
+        for (const [id, name, alg] of ROUX_EP) {
+            CASES[id] = { id, set: "roux", name, group: "Roux · last four edges", alg, stickering: "L6E", view: "3D" };
+        }
+        const ROUX_STEPS = [
+            {
+                title: "First block (left)",
+                tip: "Build a 1x2x3 block on the <b>left</b>: the bottom-left edge, both bottom-left corners and the two " +
+                    "edges above them, matching the left centre. It's done by feel, and like the cross in CFOP it's " +
+                    "the part to plan in inspection. Drag the cube to look at it from the left.",
+                ids: [],
+                goal: { stickering: "FirstBlock", longitude: -40 },
+            },
+            {
+                title: "Second block (right)",
+                tip: "Build the same block on the <b>right</b> without breaking the first one. Use only <b>R</b>, <b>U</b>, " +
+                    "<b>M</b> and <b>r</b> moves, so the left block stays safe.",
+                ids: [],
+                goal: { stickering: "SecondBlock", longitude: 40 },
+            },
+            {
+                title: "Top corners (CMLL, the 2-look way)",
+                tip: "Solve the four top corners and don't worry about the edges. First make the top colour face up with " +
+                    "one of these 7 (the same as 2-Look OLL step 2, so your progress is shared). Then look for " +
+                    "<b>headlights</b> (two matching corners on one side): hold them on the <b>left</b> and swap the " +
+                    "other two, or with no headlights anywhere, swap the opposite corners.",
+                ids: [27, 26, 21, 22, 23, 24, 25].map((n) => "oll-" + n).concat(ROUX_CORNER_SWAPS.map(([id]) => id)),
+                stickering: "CMLL",
+            },
+            {
+                title: "Flip the edges (4a)",
+                tip: "Six edges are left. An edge is <b>bad</b> if its white or yellow sticker faces sideways. Hold the cube " +
+                    "like the picture and do the moves; anything else, do <b>M' U M</b> and look again. " +
+                    "The <b>Arrow</b> is the one you'll see most.",
+                ids: ROUX_EO.map(([id]) => id),
+                stickering: "L6EO",
+            },
+            {
+                title: "Left and right edges (4b)",
+                tip: "Put the top-left and top-right edges in place, by feel: bring them both to the bottom (DF and DB) " +
+                    "with M and U moves, line the top up with <b>U</b>, then <b>M2</b> them up together. " +
+                    "To keep the edges flipped the right way, stick to <b>M2</b> and <b>U</b> moves from now on " +
+                    "(the 4c algorithms are safe too).",
+                ids: [],
+            },
+            {
+                title: "Last four edges (4c)",
+                tip: "Only the edges in the middle slice are left. Turn the top so the left and right edges are home, then use one " +
+                    "of these. If the centres are upside down, do <b>M2</b> first.",
+                ids: ROUX_EP.map(([id]) => id),
+                stickering: "L6E",
+            },
+        ];
+        const ORTEGA_IDS = ORTEGA_STEPS.flatMap((s) => s.ids);
+        const ROUX_IDS = ROUX_STEPS.flatMap((s) => s.ids);
+        const F2L_IDS = F2L_STEPS.flatMap((s) => s.ids);
+        // Steps for each tab, so the drill can use the same greyed-out pieces as the tab.
+        const STEP_SETS = { twolook: TWO_LOOK_STEPS, ortega: ORTEGA_STEPS, roux: ROUX_STEPS, f2l: F2L_STEPS };
+
         // ---------- Status (0 = not started, 1 = learning, 2 = learned) ----------
         const STATUS_KEY = "cubeLabAlgStatus";
         const STATUS_LABELS = ["Not started", "Learning", "Learned ✓"];
@@ -582,6 +819,9 @@
             ["🌱 2-Look", TWO_LOOK_IDS],
             ["🟡 OLL", Object.keys(CASES).filter((id) => CASES[id].set === "oll")],
             ["🔄 PLL", Object.keys(CASES).filter((id) => CASES[id].set === "pll")],
+            ["🧩 F2L", F2L_IDS],
+            ["🟧 2x2 Ortega", ORTEGA_IDS],
+            ["🅡 Roux", ROUX_IDS],
         ];
 
         function renderProgress() {
@@ -606,8 +846,8 @@
         // ---------- Case cards ----------
         function makePreview(c, stickering) {
             const player = document.createElement("twisty-player");
-            player.setAttribute("puzzle", "3x3x3");
-            player.setAttribute("visualization", "experimental-2D-LL");
+            player.setAttribute("puzzle", c.puzzle || "3x3x3");
+            player.setAttribute("visualization", c.view || "experimental-2D-LL");
             player.setAttribute("experimental-stickering", stickering || c.stickering);
             player.setAttribute("experimental-setup-anchor", "end");
             player.setAttribute("control-panel", "none");
@@ -634,6 +874,12 @@
             alg.className = "alg";
             alg.textContent = c.alg;
             card.append(alg);
+            if (PBL_HINTS[id]) {
+                const hint = document.createElement("div");
+                hint.className = "alg-hint";
+                hint.textContent = PBL_HINTS[id];
+                card.append(hint);
+            }
 
             const badge = document.createElement("button");
             badge.className = "badge";
@@ -650,17 +896,41 @@
             return card;
         }
 
-        function renderTwoLook() {
-            const box = $("twolookSteps");
-            TWO_LOOK_STEPS.forEach((step, i) => {
+        // A step-by-step method: numbered cards, each with a tip, then its cases (if any)
+        // or a picture of what the step is aiming for.
+        function renderSteps(steps, boxId) {
+            const box = $(boxId);
+            steps.forEach((step, i) => {
                 const section = document.createElement("div");
                 section.className = "card";
                 section.innerHTML = `<h2><span class="step-num">${i + 1}</span>${step.title}</h2>
                     <p class="tip">${step.tip}</p>`;
-                const grid = document.createElement("div");
-                grid.className = "grid";
-                for (const id of step.ids) grid.append(makeCard(id, step.stickering));
-                section.append(grid);
+                if (step.goalSvg || (step.goal && Alg)) {
+                    const row = document.createElement("div");
+                    row.className = "goal-row";
+                    if (step.goalSvg) {
+                        row.innerHTML = `<div class="goal-pic">${step.goalSvg}</div>`;
+                    } else {
+                        const player = document.createElement("twisty-player");
+                        player.setAttribute("puzzle", "3x3x3");
+                        player.setAttribute("experimental-stickering", step.goal.stickering);
+                        player.setAttribute("control-panel", "none");
+                        player.setAttribute("background", "none");
+                        player.setAttribute("camera-longitude", step.goal.longitude);
+                        row.append(player);
+                    }
+                    const note = document.createElement("p");
+                    note.className = "note";
+                    note.textContent = "The goal for this step (grey pieces don't matter yet).";
+                    row.append(note);
+                    section.append(row);
+                }
+                if (step.ids.length) {
+                    const grid = document.createElement("div");
+                    grid.className = "grid";
+                    for (const id of step.ids) grid.append(makeCard(id, step.stickering));
+                    section.append(grid);
+                }
                 box.append(section);
             });
         }
@@ -676,6 +946,24 @@
                 grid.className = "grid";
                 for (const key of keys) grid.append(makeCard(`${set}-${key}`));
                 section.append(h, grid);
+                box.append(section);
+            }
+        }
+
+        function renderF2L() {
+            const box = $("f2lGroups");
+            for (const step of F2L_STEPS) {
+                const section = document.createElement("div");
+                section.className = "group";
+                const h = document.createElement("h3");
+                h.textContent = `${step.title} (${step.ids.length})`;
+                const tip = document.createElement("p");
+                tip.className = "tip";
+                tip.textContent = step.tip;
+                const grid = document.createElement("div");
+                grid.className = "grid";
+                for (const id of step.ids) grid.append(makeCard(id));
+                section.append(h, tip, grid);
                 box.append(section);
             }
         }
@@ -709,7 +997,14 @@
             $("dlgSetup").textContent = Alg
                 ? `Set it up on a real cube: start solved, then do ${tidy(invert(c.alg))}`
                 : "";
+            // One picture per move. Drawn by our own code, so it works even if cubing.js didn't load.
+            renderMoveSteps($("dlgSteps"), c.alg, {
+                stickering: stickering || c.stickering,
+                size: c.puzzle === "2x2x2" ? 2 : 3,
+            });
+            $("dlgSteps").scrollTop = 0;
             if (Alg) {
+                dlgPlayer.puzzle = c.puzzle || "3x3x3";
                 dlgPlayer.experimentalStickering = stickering || c.stickering;
                 dlgPlayer.alg = c.alg;
                 dlgPlayer.jumpToStart();
@@ -755,6 +1050,8 @@
             if (pool === "learning") return [...all, ...TWO_LOOK_IDS].filter((id) => getStatus(id) === 1);
             if (pool === "known") return [...all, ...TWO_LOOK_IDS].filter((id) => getStatus(id) > 0);
             if (pool === "twolook") return TWO_LOOK_IDS;
+            if (pool === "ortega") return ORTEGA_IDS;
+            if (pool === "roux") return ROUX_IDS;
             return all.filter((id) => CASES[id].set === pool);
         }
 
@@ -786,9 +1083,10 @@
             const solution = { before: post ? tidy(invert(post)) : "", after: pre ? tidy(invert(pre)) : "" };
             drill = { id, setup, solution };
 
-            const stickering = TWO_LOOK_IDS.includes(id) && $("drillPool").value === "twolook"
-                ? TWO_LOOK_STEPS.find((s) => s.ids.includes(id)).stickering
-                : c.stickering;
+            const steps = STEP_SETS[$("drillPool").value];
+            const step = steps && steps.find((s) => s.ids.includes(id));
+            const stickering = step ? step.stickering : c.stickering;
+            drillPlayer.puzzle = c.puzzle || "3x3x3";
             drillPlayer.experimentalStickering = stickering;
             drillPlayer.experimentalSetupAlg = setup;
             drillPlayer.alg = "";
@@ -840,9 +1138,12 @@
         // ---------- Start ----------
         checkAchievements();
         renderProgress();
-        renderTwoLook();
+        renderSteps(TWO_LOOK_STEPS, "twolookSteps");
         renderGroups("oll", OLL_GROUPS, "ollGroups");
         renderGroups("pll", PLL_GROUPS, "pllGroups");
+        renderF2L();
+        renderSteps(ORTEGA_STEPS, "ortegaSteps");
+        renderSteps(ROUX_STEPS, "rouxSteps");
     </script>
 </body>
 </html>
