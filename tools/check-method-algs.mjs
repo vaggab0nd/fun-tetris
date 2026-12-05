@@ -4,7 +4,7 @@
 
 import { Cube, invertAlg } from "../js/cube-engine.js";
 import {
-    F2L_GROUPS, ORTEGA_OLL, ORTEGA_PBL, ROUX_CORNER_SWAPS, ROUX_EO, ROUX_EP,
+    F2L_GROUPS, ORTEGA_OLL, ORTEGA_PBL, ROUX_CORNER_SWAPS, ROUX_EO, ROUX_EP, FINGER_TRIGGERS,
 } from "../js/method-algs.js";
 import { OLL_ALGS } from "../js/cube-algs.js";
 
@@ -149,6 +149,14 @@ for (const [id, name, alg] of ROUX_EP) {
     const c = setup(alg);
     check(keepsBlocks(alg) && ulur(c) && badEdges(c).length === 0 && !c.isSolved() && c.clone().apply(alg).isSolved(),
         `Roux last edges ${name} (${id}) ${alg}: solves the cube`);
+}
+
+// ---------- Finger Tricks: the 6-times challenge ----------
+for (const [name, alg] of FINGER_TRIGGERS) {
+    const c = new Cube();
+    let n = 0;
+    do { c.apply(alg); n++; } while (!c.isSolved() && n < 100);
+    check(n === 6, `Finger trick ${name} ${alg}: solved again after exactly 6 goes (got ${n})`);
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");

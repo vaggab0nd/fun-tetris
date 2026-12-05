@@ -1,4 +1,4 @@
-// Algorithms for the Alg Trainer's F2L, 2x2 (Ortega) and Roux tabs.
+// Algorithms for the Alg Trainer's F2L, 2x2 (Ortega) and Roux tabs, and the Finger Tricks page.
 // Every one is checked by tools/check-method-algs.mjs with the cube simulator: see CUBE_LAB.md.
 // Only face and slice turns, no cube rotations, so each picture shows the cube the way you hold it.
 
@@ -99,4 +99,15 @@ export const ROUX_EP = [
     ["roux-ep-a", "Three-cycle (one way)", "M' U2 M U2"],
     ["roux-ep-b", "Three-cycle (other way)", "M U2 M' U2"],
     ["roux-ep-swap", "Two swaps", "M2 U2 M2 U2"],
+];
+
+// ---------- Finger Tricks page: triggers for the 6-times challenge ----------
+// [name, alg, why]. Each one brings a solved cube back to solved after exactly 6 goes.
+export const FINGER_TRIGGERS = [
+    ["Sexy move", "R U R' U'", "The most famous trigger. It's in loads of OLL and PLL algorithms."],
+    ["Reverse sexy", "U R U' R'", "The same moves turned around. Used to put F2L pairs in."],
+    ["Sledgehammer", "R' F R F'", "Bangs the front-right corner. Used in OLL and T-perm."],
+    ["Sune", "R U R' U R U2 R'", "A whole OLL algorithm, and only right hand flicks and wrist turns."],
+    ["Anti-Sune", "R U2 R' U' R U' R'", "Sune's twin, going the other way."],
+    ["Left sexy move", "L' U' L U", "The sexy move with your left hand. Good for left-side F2L pairs."],
 ];

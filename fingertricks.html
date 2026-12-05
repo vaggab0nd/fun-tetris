@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finger Tricks</title>
+    <link rel="stylesheet" href="css/site.css">
+    <style>
+        .card ul, .card ol { margin-left: 1.3em; line-height: 1.45; }
+        .card li { margin-bottom: 4px; }
+
+        .grip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .grip div {
+            background: #fff;
+            border: 2px solid #d0d4f0;
+            border-radius: 8px;
+            padding: 8px;
+            line-height: 1.35;
+        }
+        .grip .big { font-size: 1.8em; display: block; }
+
+        .move-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .move-card {
+            background: #fff;
+            border: 2px solid #d0d4f0;
+            border-radius: 8px;
+            padding: 6px;
+            text-align: center;
+            line-height: 1.3;
+        }
+        .move-card svg { max-width: 110px; }
+        .move-card .letter { font-size: 1.5em; font-weight: bold; color: #764ba2; }
+        .move-card .finger { font-weight: bold; color: #2f9e44; margin: 2px 0; }
+        .move-card .how { font-size: 0.85em; }
+
+        .trigger {
+            background: #fff;
+            border: 2px solid #d0d4f0;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+        }
+        .trigger .name { font-weight: bold; color: #667eea; }
+        .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .chip {
+            background: #eef0ff;
+            border-radius: 8px;
+            padding: 4px 7px;
+            text-align: center;
+            font-size: 0.85em;
+        }
+        .chip b { display: block; font-size: 1.25em; color: #764ba2; }
+
+        .challenge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+        #pick { max-width: 100%; min-width: 0; flex: 1 1 200px; }
+        .big-time { font-size: 2.6em; font-weight: bold; color: #222; text-align: center; margin: 8px 0; }
+        #go { font-size: 1.3em; padding: 14px; width: 100%; }
+        #go.running { background: #e03131; color: #fff; border-color: #e03131; }
+        .result { text-align: center; font-weight: bold; min-height: 1.4em; line-height: 1.5; }
+        .levels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 0.85em; }
+        .levels span { border: 2px solid #d0d4f0; border-radius: 8px; padding: 3px 7px; }
+        .levels span.on { border-color: #2f9e44; background: #ebfbee; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <h1>👆 Finger Tricks</h1>
+            <nav class="site-nav" data-current="fingertricks.html"></nav>
+        </header>
+
+        <p class="intro"><b>Finger tricks</b> are the way fast cubers turn: each move is a quick flick of one finger
+            or a twist of the wrist, so your hands never have to let go of the cube. Knowing an algorithm is half
+            of it; turning it with finger tricks is what makes it <b>fast</b>. Start slowly: smooth turns
+            soon become quick turns.</p>
+
+        <section class="card">
+            <h2>✋ Step 1: hold it the fast way</h2>
+            <p>This is the <b>home grip</b>. Almost every move starts and ends here.</p>
+            <div class="grip">
+                <div><span class="big">👍</span><b>Thumbs on the front</b>, on the bottom half of the front face.</div>
+                <div><span class="big">☝️</span><b>Index fingers on top</b>, resting on the back corners of the
+                    top layer, ready to flick.</div>
+                <div><span class="big">🤚</span><b>Other fingers on the back</b>, holding the cube up. Your ring
+                    fingers can reach the bottom layer.</div>
+                <div><span class="big">🪶</span><b>Hold it gently.</b> A tight squeeze makes the cube stiff and
+                    your fingers slow. Hold just hard enough not to drop it.</div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>👆 Step 2: which finger does which move?</h2>
+            <p>The arrows show which way each move turns, looking at the front of the cube. Try each one on your
+                own cube until it feels easy.</p>
+            <div class="move-grid" id="moveGrid"></div>
+            <p class="note">🔙 <b>B</b> (the back) is awkward for everyone, so fast algorithms hardly ever use it.
+                Left-handed? Lots of cubers swap: do U' with your left index and U with your right, or the other
+                way round. Use whatever feels smooth.</p>
+        </section>
+
+        <section class="card">
+            <h2>🔁 Step 3: triggers (moves that flow together)</h2>
+            <p>Some groups of moves come up in loads of algorithms. With finger tricks you can do them without
+                moving your hands at all. Learn these and every algorithm gets faster.</p>
+            <div id="triggers"></div>
+        </section>
+
+        <section class="card" id="challenge">
+            <h2>⏱ Step 4: the 6-times challenge</h2>
+            <p>Every trigger here has a magic trick: <b>do it 6 times and the cube is solved again!</b>
+                So start with a solved cube, press Start, do the trigger 6 times and press Stop.
+                If your cube isn't solved at the end, you slipped a move: try again.</p>
+            <div class="challenge-row">
+                <label for="pick"><b>Trigger:</b></label>
+                <select id="pick"></select>
+            </div>
+            <div class="big-time" id="time">0.00</div>
+            <button id="go" class="primary">▶ Start</button>
+            <p class="note" style="text-align:center">or press the <b>space bar</b></p>
+            <p class="result" id="result"></p>
+            <div class="levels" id="levels"></div>
+            <p class="note"><b>TPS</b> means <b>turns per second</b>. The world's best cubers solve at over 10 TPS!</p>
+        </section>
+
+        <section class="card">
+            <h2>💡 More tips for faster turning</h2>
+            <ul>
+                <li><b>Slow and smooth beats fast and jerky.</b> If you turn so fast that you have to stop and
+                    look for the next piece, slow down. Never stopping is faster than rushing.</li>
+                <li><b>Don't regrip.</b> A <i>regrip</i> is moving your hands to a new place on the cube.
+                    Each one costs time. Learn algorithms with the right fingers from the start.</li>
+                <li><b>Learn algorithms with finger tricks</b>, not just the letters. Practise them on the
+                    <a href="algorithms.html">📚 Alg Trainer</a>: its pictures show every move.</li>
+                <li><b>Push, don't pull.</b> A flick at the edge of a layer moves it further with less effort
+                    than grabbing the middle.</li>
+                <li><b>Look ahead.</b> While your fingers do one step, let your eyes find the next pieces.</li>
+                <li><b>Your cube matters too.</b> A speed cube with a little lube turns much more easily than an
+                    old, stiff one.</li>
+                <li><b>Warm up</b> with a few rounds of the 6-times challenge before timing solves on the
+                    <a href="rubiks.html">⏱ Timer</a>.</li>
+            </ul>
+        </section>
+    </div>
+
+    <script type="module">
+        import "./js/nav.js";
+        import { cubeSvg } from "./js/move-pictures.js";
+        import { SOLVED, splitAlg } from "./js/cube-engine.js";
+        import { FINGER_TRIGGERS } from "./js/method-algs.js";
+
+        const $ = (id) => document.getElementById(id);
+
+        // [move, finger, short label for the trigger chips, how]
+        const MOVES = [
+            ["R", "Right wrist", "right wrist", "Twist your right wrist up and away, like turning a door handle."],
+            ["R'", "Right wrist", "right wrist", "Twist your right wrist back down, towards you."],
+            ["U", "Right index finger", "right index", "Flick the top layer from the right, so the front goes to the left."],
+            ["U'", "Left index finger", "left index", "Flick the top layer from the left, so the front goes to the right."],
+            ["U2", "Two flicks", "2 flicks", "Right index then right middle finger, one after the other, fast."],
+            ["L", "Left wrist", "left wrist", "Twist your left wrist down, towards you."],
+            ["L'", "Left wrist", "left wrist", "Twist your left wrist up and away."],
+            ["F", "Right index finger", "right index", "Push the top of the front layer down to the right."],
+            ["F'", "Left index finger", "left index", "Push the top of the front layer down to the left. (Or use your right thumb.)"],
+            ["D", "Left ring finger", "left ring", "Pull the bottom layer towards you from the left side."],
+            ["D'", "Right ring finger", "right ring", "Pull the bottom layer towards you from the right side."],
+            ["M'", "Ring finger", "ring finger", "Push the middle slice down at the back. Big in Roux!"],
+            ["M2", "Two ring flicks", "2 flicks", "Two M' flicks in a row: ring finger, then middle finger."],
+        ];
+        const FINGER = Object.fromEntries(MOVES.map(([m, , short]) => [m, short]));
+
+        $("moveGrid").innerHTML = MOVES.map(([move, finger, , how]) => `
+            <div class="move-card">
+                ${cubeSvg(SOLVED, { move })}
+                <div class="letter">${move}</div>
+                <div class="finger">${finger}</div>
+                <div class="how">${how}</div>
+            </div>`).join("");
+
+        const TRIGGERS = FINGER_TRIGGERS;
+        $("triggers").innerHTML = TRIGGERS.map(([name, alg, why]) => `
+            <div class="trigger">
+                <span class="name">${name}</span>: <b>${alg}</b><br>${why}
+                <div class="chips">${splitAlg(alg).map((m) => `<span class="chip"><b>${m}</b>${FINGER[m]}</span>`).join("")}</div>
+            </div>`).join("");
+
+        // ---------- the 6-times challenge ----------
+        const REPEATS = 6;
+        const BEST_KEY = "cubeLabFingerTrickBest";
+        const LEVELS = [[0, "🐢 Getting started"], [2, "🐇 Warming up"], [3, "🚲 Smooth"], [4.5, "🚀 Speedy"], [6, "⚡ Lightning"]];
+        const best = JSON.parse(localStorage.getItem(BEST_KEY) || "{}");
+        $("pick").innerHTML = TRIGGERS.map(([name, alg], i) => `<option value="${i}">${name} (${alg})</option>`).join("");
+
+        let started = 0;
+        let ticker = null;
+        const moveCount = () => splitAlg(TRIGGERS[$("pick").value][1]).length * REPEATS;
+        const showLevels = (tps) => {
+            let on = -1;
+            LEVELS.forEach(([min], i) => { if (tps >= min) on = i; });
+            $("levels").innerHTML = LEVELS.map(([min, label], i) =>
+                `<span class="${i === on ? "on" : ""}">${label}${min ? ` ${min}+ TPS` : ""}</span>`).join("");
+        };
+        const showBest = () => {
+            const b = best[TRIGGERS[$("pick").value][0]];
+            $("result").textContent = b ? `🏅 Your best: ${b.time.toFixed(2)} s (${b.tps.toFixed(1)} TPS)` : "No time yet for this one.";
+            showLevels(b ? b.tps : -1);
+        };
+
+        function toggle() {
+            if (!started) {
+                started = performance.now();
+                $("go").textContent = "⏹ Stop";
+                $("go").classList.add("running");
+                $("pick").disabled = true;
+                $("result").textContent = `Go! ${REPEATS} times…`;
+                ticker = setInterval(() => ($("time").textContent = ((performance.now() - started) / 1000).toFixed(2)), 30);
+                return;
+            }
+            clearInterval(ticker);
+            const time = (performance.now() - started) / 1000;
+            started = 0;
+            $("time").textContent = time.toFixed(2);
+            $("go").textContent = "▶ Start";
+            $("go").classList.remove("running");
+            $("pick").disabled = false;
+            if (time < 1) {
+                $("result").textContent = "That was too quick to count: did you tap twice? Try again.";
+                return;
+            }
+            const tps = moveCount() / time;
+            const name = TRIGGERS[$("pick").value][0];
+            const old = best[name];
+            const record = !old || time < old.time;
+            if (record) {
+                best[name] = { time, tps };
+                localStorage.setItem(BEST_KEY, JSON.stringify(best));
+            }
+            $("result").innerHTML = `${moveCount()} moves in ${time.toFixed(2)} s = <b>${tps.toFixed(1)} TPS</b><br>` +
+                (record ? (old ? "🎉 New best!" : "🏅 First time saved!") : `Your best: ${old.time.toFixed(2)} s (${old.tps.toFixed(1)} TPS)`) +
+                "<br>Is your cube solved? If not, a move slipped.";
+            showLevels(tps);
+        }
+        $("go").addEventListener("click", (e) => { toggle(); e.currentTarget.blur(); });
+        document.addEventListener("keydown", (e) => {
+            if (e.code !== "Space" || e.target.tagName === "SELECT") return;
+            e.preventDefault();
+            if (!e.repeat) toggle();
+        });
+        $("pick").addEventListener("change", () => { $("time").textContent = "0.00"; showBest(); });
+        showBest();
+    </script>
+</body>
+</html>

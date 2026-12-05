@@ -7,6 +7,7 @@ Web pages for Rubik's cube speedsolving, built on [cubing.js](https://js.cubing.
 |---|---|
 | ⏱ [`rubiks.html`](rubiks.html) **Timer & Notation** | Timing solves like at a competition, and learning to read cube notation |
 | 📚 [`algorithms.html`](algorithms.html) **Alg Trainer** | Learning algorithms (2-Look, OLL, PLL, F2L, 2x2 Ortega, Roux) with a picture for every move, and practising recognition |
+| 👆 [`fingertricks.html`](fingertricks.html) **Finger Tricks** | Which finger turns each move, triggers, and a timed "do it 6 times" challenge that shows your turns per second |
 | ⬟ [`megaminx.html`](megaminx.html) **Megaminx Lab** | Megaminx moves (face turns and the WCA scramble moves) with a quiz, and a beginner method |
 | 🔷 [`skewb.html`](skewb.html) **Skewb Lab** | Skewb moves and a "name that move" quiz, a 3-algorithm beginner method, and a coach that says what to do next |
 | 📡 [`smartcube.html`](smartcube.html) **Smart Cube** | Bluetooth smart cubes (or a keyboard cube): automatic timing, CFOP splits, case recognition, replays |
@@ -139,6 +140,20 @@ update automatically. Just make sure it solves the same case, or it will end up 
 
 ---
 
+## 👆 Finger Tricks (`fingertricks.html`)
+
+How to turn fast: one finger flick or wrist twist per move, without letting go.
+
+- **Home grip**: thumbs on the front, index fingers on top, the other fingers behind.
+- **Which finger for which move**: a card for each move (R, R', U, U', U2, L, L', F, F', D, D', M', M2) with a
+  picture from `js/move-pictures.js` and the finger that does it.
+- **Triggers**: sexy move, reverse sexy, sledgehammer, Sune, Anti-Sune and the left-hand sexy move, with the
+  finger for each move.
+- **The 6-times challenge**: every trigger brings a solved cube back to solved after exactly 6 goes (checked by
+  `tools/check-method-algs.mjs`), so the cube tells you if a move slipped. Start/stop with the button or the
+  space bar; it shows turns per second and keeps your best time for each trigger.
+- **Tips**: slow and smooth, no regrips, push don't pull, look ahead, a good cube.
+
 ## 🔷 Skewb Lab (`skewb.html`)
 
 - **Moves:** buttons for the 8 Skewb moves (R, L, U, B and primes, WCA notation) plus y / y' on a 3D Skewb,
@@ -268,6 +283,7 @@ Everything is stored in the browser's `localStorage`. Nothing is sent anywhere.
 | `cubeLabSmartSolves` | Smart Cube solves (times, splits, cases, moves for replays) |
 | `skewbBestStreak` | Best Skewb "Name that move!" streak |
 | `megaminxBestStreak` | Best Megaminx "Name that move!" streak |
+| `cubeLabFingerTrickBest` | Best 6-times challenge time and TPS for each Finger Tricks trigger |
 | `cubeLabFlags` | Whether the Solver / camera scan / Skewb coach has been used (for achievements) |
 | `cubeLabAchievementsSeen`, `cubeLabLevelSeen` | Which achievements and level have already had a pop-up |
 
@@ -279,7 +295,7 @@ Clearing site data or using a different browser/device starts fresh.
 |---|---|
 | `js/cube-engine.js` | A 54-sticker 3x3 simulator: moves (incl. slices, wide moves, rotations), CFOP step checks, OLL/PLL recognition, sticker → piece conversion for the solver. Tested against cubing.js on 300 random scrambles. |
 | `js/cube-algs.js` | The OLL and PLL algorithms and groups |
-| `js/method-algs.js` | The F2L, 2x2 Ortega and Roux algorithms (checked by `tools/check-method-algs.mjs`) |
+| `js/method-algs.js` | The F2L, 2x2 Ortega and Roux algorithms and the Finger Tricks triggers (checked by `tools/check-method-algs.mjs`) |
 | `js/move-pictures.js` | The step-by-step pictures: an SVG cube per move, with arrows and the move in words |
 | `js/cube-scan.js` | Camera colour reading |
 | `js/progress.js` | XP, levels, achievements, world-rank lookups, achievement pop-ups |

@@ -4,6 +4,7 @@ const LINKS = [
     ["index.html", "🏠 Home"],
     ["rubiks.html", "⏱ Timer"],
     ["algorithms.html", "📚 Alg Trainer"],
+    ["fingertricks.html", "👆 Finger Tricks"],
     ["skewb.html", "🔷 Skewb"],
     ["megaminx.html", "⬟ Megaminx"],
     ["smartcube.html", "📡 Smart Cube"],
@@ -17,6 +18,7 @@ const LINKS = [
 const HELP_SECTIONS = {
     "rubiks.html": "timer",
     "algorithms.html": "algs",
+    "fingertricks.html": "fingertricks",
     "skewb.html": "skewb",
     "megaminx.html": "megaminx",
     "smartcube.html": "smart",
