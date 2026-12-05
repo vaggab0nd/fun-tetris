@@ -6,7 +6,8 @@ Web pages for Rubik's cube speedsolving, built on [cubing.js](https://js.cubing.
 | Page | For |
 |---|---|
 | ⏱ [`rubiks.html`](rubiks.html) **Timer & Notation** | Timing solves like at a competition, and learning to read cube notation |
-| 📚 [`algorithms.html`](algorithms.html) **Alg Trainer** | Learning last-layer algorithms (2-Look, OLL, PLL) and practising recognition |
+| 📚 [`algorithms.html`](algorithms.html) **Alg Trainer** | Learning algorithms (2-Look, OLL, PLL, F2L, 2x2 Ortega, Roux) with a picture for every move, and practising recognition |
+| 👆 [`fingertricks.html`](fingertricks.html) **Finger Tricks** | Which finger turns each move, triggers, and a timed "do it 6 times" challenge that shows your turns per second |
 | ⬟ [`megaminx.html`](megaminx.html) **Megaminx Lab** | Megaminx moves (face turns and the WCA scramble moves) with a quiz, and a beginner method |
 | 🔷 [`skewb.html`](skewb.html) **Skewb Lab** | Skewb moves and a "name that move" quiz, a 3-algorithm beginner method, and a coach that says what to do next |
 | 📡 [`smartcube.html`](smartcube.html) **Smart Cube** | Bluetooth smart cubes (or a keyboard cube): automatic timing, CFOP splits, case recognition, replays |
@@ -62,14 +63,25 @@ Alg Trainer still lists every algorithm; the pages show a notice when this happe
 
 ## 📚 Alg Trainer (`algorithms.html`)
 
-The last layer of the CFOP method, from beginner to full.
+CFOP from beginner to full, plus a fast 2x2 method and a taste of Roux.
 
 | Tab | What's in it |
 |---|---|
 | 🌱 **2-Look** | The beginner route: 16 algorithms in 4 steps (cross → top colour → corners → edges), with tips for recognising each case |
 | 🟡 **OLL (57)** | Every OLL case, grouped by the shape on top (Dot, Cross, T, P, Fish, Knight move...) |
 | 🔄 **PLL (21)** | Every PLL case, grouped as edges only, corners only, adjacent swap, G perms and diagonal swap |
-| 🎯 **Drill** | Recognition practice |
+| 🧩 **F2L (41)** | Every way a corner/edge pair can sit for the front-right slot, in 6 groups (easy inserts first). 3D pictures, last layer greyed out. The numbers are the page's own |
+| 🟧 **2x2 Ortega** | 3 steps: one face (by feel), the opposite face (7 algorithms), PBL (6 algorithms, each card says where to hold the bars). PBL pictures are the unfolded cube so the bottom shows |
+| 🅡 **Roux** | 6 steps: first block, second block (by feel, with 3D goal pictures), 2-look CMLL (the 7 OCLL cases, shared with 2-Look, plus 2 corner swaps), edge orientation (4 cases), left/right edges (by feel), last four edges (3 cases) |
+| 🎯 **Drill** | Recognition practice, from any of the sets above |
+
+### Step-by-step pictures
+
+Tapping a card shows, under the 3D cube, one picture per move: the cube as it is before that move, an arrow showing
+which way to turn (a "2" badge for half turns), and the move in words ("Right side up", "Top to the left").
+The last picture is the finished case. They're drawn as SVG by `js/move-pictures.js` from the cube simulator,
+so they still work when cubing.js can't load. Pieces that don't matter for the step are grey (the last layer in F2L,
+the side stickers in OLL, the edges in CMLL).
 
 ### Cards
 
@@ -106,6 +118,20 @@ checked with the cubing.js cube simulator, which confirmed that:
 The 2-Look recognition tips (where to hold the line and L shapes, headlights on the left for T-Perm,
 solved bar at the back for Ua/Ub) were checked the same way.
 
+### F2L, Ortega and Roux: how they were checked
+
+The algorithms live in `js/method-algs.js`. Run `node tools/check-method-algs.mjs` after changing any of them;
+it uses the cube simulator to confirm that:
+
+- each **F2L** algorithm solves its pair and leaves the cross and the other three slots alone, sits in the right
+  group, and that the 41 together cover all 41 cases (each pair position up to a U turn) exactly once;
+- each **2x2** top-face algorithm makes the top one colour and keeps the bottom face; each **PBL** algorithm's case
+  really is the named top/bottom swap, with its bars where the card says, and it solves it;
+- each **Roux** algorithm keeps both blocks; the corner swaps solve the corners (headlights on the left for the
+  adjacent one); the edge-orientation cases have exactly the bad edges named and fix them; the last-edge cases solve the cube.
+
+No algorithm uses a cube rotation, so every picture shows the cube the way you hold it.
+
 ### Changing an algorithm
 
 Everyone has favourite algorithms. To swap one, edit `OLL_ALGS` or `PLL_ALGS` in `js/cube-algs.js`
@@ -113,6 +139,20 @@ Everyone has favourite algorithms. To swap one, edit `OLL_ALGS` or `PLL_ALGS` in
 update automatically. Just make sure it solves the same case, or it will end up on the wrong card.
 
 ---
+
+## 👆 Finger Tricks (`fingertricks.html`)
+
+How to turn fast: one finger flick or wrist twist per move, without letting go.
+
+- **Home grip**: thumbs on the front, index fingers on top, the other fingers behind.
+- **Which finger for which move**: a card for each move (R, R', U, U', U2, L, L', F, F', D, D', M', M2) with a
+  picture from `js/move-pictures.js` and the finger that does it.
+- **Triggers**: sexy move, reverse sexy, sledgehammer, Sune, Anti-Sune and the left-hand sexy move, with the
+  finger for each move.
+- **The 6-times challenge**: every trigger brings a solved cube back to solved after exactly 6 goes (checked by
+  `tools/check-method-algs.mjs`), so the cube tells you if a move slipped. Start/stop with the button or the
+  space bar; it shows turns per second and keeps your best time for each trigger.
+- **Tips**: slow and smooth, no regrips, push don't pull, look ahead, a good cube.
 
 ## 🔷 Skewb Lab (`skewb.html`)
 
@@ -243,6 +283,7 @@ Everything is stored in the browser's `localStorage`. Nothing is sent anywhere.
 | `cubeLabSmartSolves` | Smart Cube solves (times, splits, cases, moves for replays) |
 | `skewbBestStreak` | Best Skewb "Name that move!" streak |
 | `megaminxBestStreak` | Best Megaminx "Name that move!" streak |
+| `cubeLabFingerTrickBest` | Best 6-times challenge time and TPS for each Finger Tricks trigger |
 | `cubeLabFlags` | Whether the Solver / camera scan / Skewb coach has been used (for achievements) |
 | `cubeLabAchievementsSeen`, `cubeLabLevelSeen` | Which achievements and level have already had a pop-up |
 
@@ -254,6 +295,8 @@ Clearing site data or using a different browser/device starts fresh.
 |---|---|
 | `js/cube-engine.js` | A 54-sticker 3x3 simulator: moves (incl. slices, wide moves, rotations), CFOP step checks, OLL/PLL recognition, sticker → piece conversion for the solver. Tested against cubing.js on 300 random scrambles. |
 | `js/cube-algs.js` | The OLL and PLL algorithms and groups |
+| `js/method-algs.js` | The F2L, 2x2 Ortega and Roux algorithms and the Finger Tricks triggers (checked by `tools/check-method-algs.mjs`) |
+| `js/move-pictures.js` | The step-by-step pictures: an SVG cube per move, with arrows and the move in words |
 | `js/cube-scan.js` | Camera colour reading |
 | `js/progress.js` | XP, levels, achievements, world-rank lookups, achievement pop-ups |
 | `js/wca-ranks.js` | The world ranking table |
@@ -263,9 +306,10 @@ Clearing site data or using a different browser/device starts fresh.
 
 ## Ideas for next time
 
-- F2L trainer (the 41 cases for pairing corners and edges)
 - Charts of timer progress over weeks
 - Gyroscope: newer GAN cubes report how they're being held, so the 3D cube could tilt along with the real one
 - Smart-cube algorithm trainer: the Alg Trainer checks that you did the algorithm right, and how fast
 - Competition info: how rounds and cutoffs work, links to find a local competition
 - Choose your own algorithm for each case, saved per device
+- Full CMLL (42 cases) for Roux, and CLL / EG for 2x2
+- Achievements for learning F2L, Ortega and Roux
