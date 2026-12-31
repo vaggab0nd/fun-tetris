@@ -20,8 +20,9 @@ each page links straight to its own section. If you change how a page works, upd
 
 ## Running it
 
-Same as Tetris: open the file in a browser, run `python3 -m http.server 8000` and go to
-`http://localhost:8000/rubiks.html`, or turn on GitHub Pages.
+Run `python3 -m http.server 8000` and go to `http://localhost:8000/rubiks.html`, or host it (see
+[Running the site](README.md#running-the-site)). Double-clicking a cube page doesn't work: browsers only load its
+scripts, Bluetooth and the camera from `https://` or `localhost`.
 
 The 3D cube, pictures, official scrambles and the solver load cubing.js from `cdn.cubing.net`, so you need
 an internet connection. Offline, the timer still works with simpler random-move scrambles and the
@@ -40,6 +41,9 @@ Alg Trainer still lists every algorithm; the pages show a notice when this happe
   - Hold **Space** (or hold a finger on the timer) until the time turns **green**, then let go to start.
   - Press any key (or tap anywhere) to stop.
   - Let go before it turns green and nothing happens, so you can't start by accident.
+- **Why a time can feel slow to stop:** it's nearly all the reach from cube to key. In tests the app noticed the key
+  within 1 ms (25 ms on a very slow computer). Put the keyboard right in front of you, or use a smart cube, which
+  stops the clock on the last turn.
 - **15-second inspection** (on by default), like the WCA rules:
   - Press once to start inspection. The countdown is shown in yellow.
   - Starting after 15 seconds adds **+2** automatically; after 17 seconds it's a **DNF**.
@@ -200,13 +204,28 @@ How it was checked, with cubing.js's Megaminx in Node:
 
 ## 📡 Smart Cube (`smartcube.html`)
 
+### Setting up a GAN cube
+
+The page has these steps too, in the "🎁 Do this first" box. It's open until a GAN cube has connected once in that browser.
+
+1. Use **Chrome or Edge** on a computer or Android phone. Windows is easiest: if the page has to ask for the cube's
+   address, Windows can look it up, but a Mac can't.
+2. Charge the cube, and close the GAN app on every phone and tablet nearby.
+3. Open `chrome://flags/#enable-experimental-web-platform-features` (`edge://flags/...` in Edge), choose **Enabled**
+   and press **Relaunch**. This lets the page read the cube's address. It doesn't help on Chromebooks or Linux.
+4. Press **Connect GAN cube**, pick the name starting with **GAN**, and keep turning a side until the dot goes green.
+   On a Mac, allow Bluetooth if asked (System Settings → Privacy & Security → Bluetooth).
+5. Turn one side. If the cube on screen turns too, it's working.
+
+If it won't connect, open **Connection report** on the page and press **Copy report**: it shows how far it got.
+
 ### Connecting
 
 | Button | Works with |
 |---|---|
-| **Connect GAN cube** | GAN cubes using GAN's Gen2, Gen3 or Gen4 Bluetooth protocol (i Carry, i3, i4, 12 ui, 14 ui, 16 ui...), MoYu AI 2023, Monster Go 3Ai. Tested with recordings from a real GAN i4 and GAN 16 ui. |
+| **Connect GAN cube** | GAN cubes using GAN's Gen2, Gen3 or Gen4 Bluetooth protocol (i Carry, i3, i4, 12 ui, 14 ui, 16 ui...), MoYu AI 2023, Monster Go 3Ai. Tested with recordings from a real GAN i4 and GAN 16 ui, but not yet with a cube in hand. |
 | **Connect other smart cube** | GoCube, Rubik's Connected, Giiker, older GAN cubes. Uses cubing.js's Bluetooth support. |
-| **Keyboard cube** (always on) | No smart cube needed. Turn the cube with csTimer's keys (I/K = R/R', J/F = U/U', H/G = F/F', D/E = L/L', S/L = D/D', W/O = B/B', ; A = y y', T B = x x', P Q = z z') or tap the buttons. |
+| **Keyboard cube** (on unless a smart cube is connected) | No smart cube needed. Turn the cube with csTimer's keys (I/K = R/R', J/F = U/U', H/G = F/F', D/E = L/L', S/L = D/D', W/O = B/B', ; A = y y', T B = x x', P Q = z z') or tap the buttons. |
 
 - **Browsers:** Bluetooth only works in **Chrome or Edge** on a computer or Android. iPhone and iPad
   browsers don't allow Bluetooth.
@@ -310,9 +329,18 @@ Clearing site data or using a different browser/device starts fresh.
 | `js/wca-ranks.js` | The world ranking table |
 | `js/skewb-method.js` | The Skewb beginner method and coach: a small Skewb model built from cubing.js's, step checks, hints, and a white-layer search |
 | `js/gan-cube.js` | Finds and connects to GAN cubes, handles their address, works out fair times (checked by `tools/check-gan-cube.mjs`, which uses the pretend cube in `tools/fake-gan-cube.mjs`) |
-| `js/vendor/gan-protocol.js` | GAN's encrypted message formats, bundled from [smartcube-web-bluetooth](https://github.com/poliva/smartcube-web-bluetooth) (MIT) |
+| `js/vendor/gan-protocol.js` | GAN's encrypted message formats, bundled from [smartcube-web-bluetooth](https://github.com/poliva/smartcube-web-bluetooth) (MIT), commit `2077416`. Generated, so don't edit it by hand |
 | `js/nav.js` | The shared top menu |
 | `css/site.css` | Shared styles for the newer pages |
+
+### Checks
+
+Run from the repo root with Node; each prints one line per check. No cube needed.
+
+```bash
+node tools/check-method-algs.mjs   # the algorithms
+node tools/check-gan-cube.mjs      # connecting to GAN cubes, lost turns, timing
+```
 
 ## Ideas for next time
 

@@ -1,7 +1,7 @@
 # Fun Tetris (and friends)
 
-A collection of small, single-file web games and tools. No build step: open the HTML files in a browser
-or host the repo on GitHub Pages.
+A collection of small web games and tools. No build step: host the repo on any static host, such as GitHub
+Pages, or run it on your own computer (see [Running the site](#running-the-site)).
 
 ## What's in here
 
@@ -16,7 +16,7 @@ or host the repo on GitHub Pages.
 | 👆 `fingertricks.html` | **Finger Tricks**: which finger turns each move, triggers, a turns-per-second challenge | [CUBE_LAB.md](CUBE_LAB.md) |
 | 🔷 `skewb.html` | **Skewb Lab**: Skewb notation trainer, a 3-algorithm beginner method, and a coach | [CUBE_LAB.md](CUBE_LAB.md) |
 | ⬟ `megaminx.html` | **Megaminx Lab**: Megaminx notation trainer and a beginner method | [CUBE_LAB.md](CUBE_LAB.md) |
-| 📡 `smartcube.html` | **Smart Cube**: Bluetooth smart cubes (or keyboard), CFOP splits, case recognition, replays | [CUBE_LAB.md](CUBE_LAB.md) |
+| 📡 `smartcube.html` | **Smart Cube**: Bluetooth smart cubes such as the GAN i4 (or keyboard), automatic timing, CFOP splits, case recognition, replays | [CUBE_LAB.md](CUBE_LAB.md) |
 | 🤖 `solver.html` | **Solver**: scan a cube with the camera, get a ~20 move solution | [CUBE_LAB.md](CUBE_LAB.md) |
 | 🏆 `trophies.html` | **Trophies**: XP, achievements, world ranking vs real WCA results | [CUBE_LAB.md](CUBE_LAB.md) |
 | 🎵 `spotify-to-apple-music/` | Converts Spotify playlist exports to Apple Music playlists (Node.js) | [its CLAUDE.md](spotify-to-apple-music/CLAUDE.md) |
@@ -24,6 +24,26 @@ or host the repo on GitHub Pages.
 Start at the home page (`index.html`, the site's front page on GitHub Pages). Every cube page has the same
 big menu at the top (Home · Timer · Alg Trainer · Finger Tricks · Skewb · Megaminx · Smart Cube · Solver · Trophies · Help · Tetris),
 plus a "❓ How does this page work?" link to that page's help.
+
+**Got a new GAN smart cube?** Open the Smart Cube page and follow the "🎁 Do this first" box, or see
+[Setting up a GAN cube](CUBE_LAB.md#setting-up-a-gan-cube).
+
+## Running the site
+
+**On GitHub Pages:** go to the repo's Settings → Pages → Deploy from a branch, choose `main` and `/ (root)`, and
+press Save. After a few minutes it's at `https://<your-username>.github.io/fun-tetris/`.
+
+**On your own computer:**
+
+```bash
+python3 -m http.server 8000
+# Then open http://localhost:8000 in your browser
+```
+
+`tetris.html` also works if you just double-click the file. The cube pages don't: browsers only load their scripts,
+Bluetooth and the camera from an `https://` address or `localhost`.
+
+Solves and trophies are saved in the browser for each web address, so moving to a new address starts fresh.
 
 ---
 
@@ -61,25 +81,9 @@ game development concepts!
 
 ### Web Version (Easiest - Works on Phone!)
 
-1. **Option 1: Open Locally**
-   - Simply open `index.html` (the home page) or `tetris.html` in any web browser
-   - Double-click the file or drag it into your browser
-
-2. **Option 2: Host on GitHub Pages (Play from Anywhere!)**
-   - Push to GitHub
-   - Go to Settings → Pages
-   - Enable GitHub Pages from your branch
-   - Access from `https://yourusername.github.io/fun-tetris/`
-
-3. **Option 3: Deploy to Lovable or Any Static Host**
-   - Upload the whole folder to any static hosting service
-   - Works on Netlify, Vercel, Lovable, etc.
-
-4. **Option 4: Local Server**
-   ```bash
-   python3 -m http.server 8000
-   # Then open http://localhost:8000 in your browser
-   ```
+- **Quickest:** double-click `tetris.html` to open it in any browser.
+- **On your phone, or to share it:** host the site, see [Running the site](#running-the-site). Any static host works
+  (GitHub Pages, Netlify, Vercel, Lovable...); upload the whole folder.
 
 **Web Controls:**
 - **Arrow Keys** - Move left/right, rotate (up), soft drop (down)
