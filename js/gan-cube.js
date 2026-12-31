@@ -45,6 +45,9 @@ function savedAddresses() {
     }
 }
 
+/** Has any GAN cube connected in this browser before? */
+export const hasConnectedBefore = () => Object.keys(savedAddresses()).length > 0;
+
 function saveAddress(name, address) {
     const all = savedAddresses();
     if (address) all[name] = address;

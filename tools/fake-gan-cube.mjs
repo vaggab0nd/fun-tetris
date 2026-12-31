@@ -30,7 +30,7 @@ const u16le = (v) => [v & 255, v >> 8];
 
 export class FakeGanCube extends EventTarget {
     /** options: address, adverts (list of true/false: does each one carry the address?), clockRate, service */
-    constructor({ name = "GANi5_EF56", address = "AB:12:CD:34:EF:56", adverts = [false, true], clockRate = 1,
+    constructor({ name = "GANi4_EF56", address = "AB:12:CD:34:EF:56", adverts = [false, true], clockRate = 1,
         service = GAN_GEN4_SERVICE } = {}) {
         super();
         Object.assign(this, { name, address, adverts, clockRate, cube: new Cube(), serial: 7, history: [], lose: 0, requests: [] });

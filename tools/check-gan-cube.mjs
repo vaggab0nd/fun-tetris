@@ -56,7 +56,7 @@ cube = new FakeGanCube({ adverts: null });
 c = await connect(cube, ["AB:12:CD:34:EF:57", "AB:12:CD:34:EF:56"]);
 check(!c.error && c.asked.join() === "false,true", "spots a wrong typed address and asks again");
 
-store.set("cubeLabGanAddresses", JSON.stringify({ GANi5_EF56: "00:00:00:00:00:01" }));
+store.set("cubeLabGanAddresses", JSON.stringify({ GANi4_EF56: "00:00:00:00:00:01" }));
 c = await connect(new FakeGanCube());
 check(!c.error && c.asked.length === 0, "replaces a saved address that stopped working");
 check(!c.lines.join().includes("AB:12"), "the report leaves the address out");

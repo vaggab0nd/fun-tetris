@@ -204,7 +204,7 @@ How it was checked, with cubing.js's Megaminx in Node:
 
 | Button | Works with |
 |---|---|
-| **Connect GAN cube** | GAN cubes using GAN's Gen2, Gen3 or Gen4 Bluetooth protocol (i Carry, i3, i4, 12 ui, 14 ui, 16 ui...), MoYu AI 2023, Monster Go 3Ai. The **GAN i5** should use Gen4 like the i4, but hasn't been tested with a real cube yet. |
+| **Connect GAN cube** | GAN cubes using GAN's Gen2, Gen3 or Gen4 Bluetooth protocol (i Carry, i3, i4, 12 ui, 14 ui, 16 ui...), MoYu AI 2023, Monster Go 3Ai. Tested with recordings from a real GAN i4 and GAN 16 ui. |
 | **Connect other smart cube** | GoCube, Rubik's Connected, Giiker, older GAN cubes. Uses cubing.js's Bluetooth support. |
 | **Keyboard cube** (always on) | No smart cube needed. Turn the cube with csTimer's keys (I/K = R/R', J/F = U/U', H/G = F/F', D/E = L/L', S/L = D/D', W/O = B/B', ; A = y y', T B = x x', P Q = z z') or tap the buttons. |
 
