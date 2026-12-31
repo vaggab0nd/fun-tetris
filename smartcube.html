@@ -133,6 +133,8 @@
         .guide summary, .report summary { cursor: pointer; font-weight: bold; }
         .guide ol, #addressDialog ol { padding-left: 1.8em; margin: 8px 0; }
         .guide li { margin: 6px 0; }
+        .guide h3 { margin: 14px 0 0; }
+        #copyFlag { padding: 3px 10px; }
         #addressDialog p { margin: 8px 0; }
         #addressDialog .field-error:empty { display: none; }
         #addressDialog label { display: block; margin: 12px 0 4px; }
@@ -179,6 +181,34 @@
             Couldn't load the 3D cube library (are you offline?). Tracking still works, but without the 3D view.
         </div>
 
+        <details class="card guide" id="guide" open>
+            <summary>🎁 New GAN cube? (GAN i4, 12 ui, 16 ui…) Do this first</summary>
+            <h3>Get ready (just once)</h3>
+            <ol>
+                <li><b>Use Chrome or Edge</b> on a computer (Windows is easiest, a Mac works too) or an Android phone, with Bluetooth on.</li>
+                <li><b>Charge your cube</b>, and <b>close the GAN app</b> on every phone and tablet nearby. A cube can only talk to one thing at a time.</li>
+                <li><b>Let the browser read your cube's address.</b> Press
+                    <button type="button" id="copyFlag">Copy settings link</button>, paste it into a new tab and press Enter.
+                    Choose <b>Enabled</b>, then <b>Relaunch</b>. The browser will close and open again, so come back to this page after.
+                    <br><code id="flagLink">chrome://flags/#enable-experimental-web-platform-features</code></li>
+            </ol>
+            <h3>Connect</h3>
+            <ol>
+                <li>Turn a side to wake your cube, then press <b>Connect GAN cube</b> below.</li>
+                <li>Pick the name starting with <b>GAN</b>. Keep turning a side until the dot goes <b>green</b>.
+                    On a Mac, press <b>Allow</b> if it asks about Bluetooth.</li>
+                <li>Turn one side. Did the cube on screen turn too? <b>It's working!</b>
+                    If they don't match, solve your cube and press <b>My cube is solved now</b>.</li>
+            </ol>
+            <h3>Your first solve</h3>
+            <ol>
+                <li>Start with the cube solved. Hold it <b>white on top, green facing you</b>, and do the scramble.</li>
+                <li>When it says <b>Scrambled!</b>, just solve it, holding it any way you like. The clock starts on your
+                    first turn and stops on your last, so there's no button to reach for.</li>
+            </ol>
+            <p class="note">Not working? See <a href="help.html#trouble">Troubleshooting</a>.</p>
+        </details>
+
         <div class="card">
             <div class="status"><span class="dot virtual" id="dot"></span><span id="statusText">Keyboard cube</span></div>
             <div class="row">
@@ -200,23 +230,6 @@
                 <pre id="report"></pre>
             </details>
         </div>
-
-        <details class="card guide" id="guide">
-            <summary>🎁 New GAN cube? (GAN i5, i4, 12 ui, 16 ui…) Start here</summary>
-            <ol>
-                <li><b>Charge it</b>, then turn any side to wake it up.</li>
-                <li><b>Close the GAN app</b> on every phone and tablet nearby. A cube can only talk to one thing at a time.</li>
-                <li>Open this page in <b>Chrome or Edge</b> on a computer or an Android phone, with Bluetooth on.</li>
-                <li>Press <b>Connect GAN cube</b> and pick the name starting with <b>GAN</b>. Keep turning a side while it connects.</li>
-                <li>If it asks for the cube's <b>address</b>, follow the steps in the pop-up. You only do this once.</li>
-                <li>The dot turns green. Turn a side: the cube on screen should turn too.
-                    If they don't match, solve your cube and press <b>My cube is solved now</b>.</li>
-                <li>Start with the cube solved. Hold it <b>white on top, green facing you</b>, and do the scramble.</li>
-                <li>When it says <b>Scrambled!</b>, just solve. The clock starts on your first turn and stops on your last,
-                    so there's no button to reach for.</li>
-            </ol>
-            <p class="note">After scrambling you can hold the cube any way you like. Only the scramble needs white on top and green in front.</p>
-        </details>
 
         <div class="grid-2">
             <div>
@@ -318,7 +331,7 @@
             randomMoveScramble, faceletsToPattern, parseMove, SOLVED } from "./js/cube-engine.js";
         import { OLL_ALGS, PLL_ALGS, OLL_NICKNAMES } from "./js/cube-algs.js";
         import { checkAchievements, formatTime, bestAverage } from "./js/progress.js";
-        import { connectGan, parseAddress, fairTimes } from "./js/gan-cube.js";
+        import { connectGan, hasConnectedBefore, parseAddress, fairTimes } from "./js/gan-cube.js";
 
         const CUBING = "https://cdn.cubing.net/v0/js/cubing/";
         const $ = (id) => document.getElementById(id);
@@ -793,16 +806,25 @@
         log(navigator.userAgent);
         log(`Bluetooth: ${navigator.bluetooth ? "yes" : "no"}, https: ${window.isSecureContext ? "yes" : "no"}`);
 
-        $("copyReport").addEventListener("click", async () => {
-            try {
-                await navigator.clipboard.writeText($("report").textContent);
-                $("copyReport").textContent = "Copied ✓";
-            } catch {
-                getSelection().selectAllChildren($("report"));
-                $("copyReport").textContent = "Selected: now copy it";
-            }
-            setTimeout(() => ($("copyReport").textContent = "Copy report"), 2500);
-        });
+        function copyButton(button, source) {
+            const label = button.textContent;
+            button.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(source.textContent);
+                    button.textContent = "Copied ✓";
+                } catch {
+                    getSelection().selectAllChildren(source);
+                    button.textContent = "Selected: now copy it";
+                }
+                setTimeout(() => (button.textContent = label), 2500);
+            });
+        }
+        copyButton($("copyReport"), $("report"));
+
+        // The "Do this first" box: right link for this browser, and folded away once a GAN cube has connected.
+        if (/Edg/.test(navigator.userAgent)) $("flagLink").textContent = $("flagLink").textContent.replace("chrome:", "edge:");
+        copyButton($("copyFlag"), $("flagLink"));
+        if (hasConnectedBefore()) $("guide").open = false;
 
         if (!navigator.bluetooth) {
             $("connectGan").disabled = true;
