@@ -129,6 +129,37 @@
 
         dialog::backdrop { background: rgba(30, 30, 46, 0.6); }
         dialog twisty-player { height: 320px; }
+
+        .guide summary, .report summary { cursor: pointer; font-weight: bold; }
+        .guide ol, #addressDialog ol { padding-left: 1.8em; margin: 8px 0; }
+        .guide li { margin: 6px 0; }
+        #addressDialog p { margin: 8px 0; }
+        #addressDialog .field-error:empty { display: none; }
+        #addressDialog label { display: block; margin: 12px 0 4px; }
+        .report { margin-top: 10px; }
+        .report pre {
+            max-height: 220px;
+            overflow: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 0.8em;
+            background: #f1f3f5;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        #addressInput {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            font-size: 1.1em;
+            font-family: monospace;
+            border: 2px solid #d0d4f0;
+            border-radius: 8px;
+        }
+
+        .field-error { color: #e03131; font-weight: bold; min-height: 1.3em; margin: 6px 0; }
+        code { overflow-wrap: anywhere; }
     </style>
 </head>
 <body>
@@ -161,7 +192,31 @@
                 in the browser). <b>GAN</b> covers GAN, MoYu AI 2023 and Monster Go AI cubes. <b>Other</b> covers GoCube,
                 Rubik's Connected, Giiker and older GAN cubes.
             </p>
+            <details class="report">
+                <summary>Connection report (for fixing problems)</summary>
+                <p class="note">If your cube won't connect or misses turns, copy this and send it to whoever looks after
+                    the site. It doesn't include the cube's address.</p>
+                <button id="copyReport">Copy report</button>
+                <pre id="report"></pre>
+            </details>
         </div>
+
+        <details class="card guide" id="guide">
+            <summary>🎁 New GAN cube? (GAN i5, i4, 12 ui, 16 ui…) Start here</summary>
+            <ol>
+                <li><b>Charge it</b>, then turn any side to wake it up.</li>
+                <li><b>Close the GAN app</b> on every phone and tablet nearby. A cube can only talk to one thing at a time.</li>
+                <li>Open this page in <b>Chrome or Edge</b> on a computer or an Android phone, with Bluetooth on.</li>
+                <li>Press <b>Connect GAN cube</b> and pick the name starting with <b>GAN</b>. Keep turning a side while it connects.</li>
+                <li>If it asks for the cube's <b>address</b>, follow the steps in the pop-up. You only do this once.</li>
+                <li>The dot turns green. Turn a side: the cube on screen should turn too.
+                    If they don't match, solve your cube and press <b>My cube is solved now</b>.</li>
+                <li>Start with the cube solved. Hold it <b>white on top, green facing you</b>, and do the scramble.</li>
+                <li>When it says <b>Scrambled!</b>, just solve. The clock starts on your first turn and stops on your last,
+                    so there's no button to reach for.</li>
+            </ol>
+            <p class="note">After scrambling you can hold the cube any way you like. Only the scramble needs white on top and green in front.</p>
+        </details>
 
         <div class="grid-2">
             <div>
@@ -194,7 +249,7 @@
                         <button id="newScramble">New scramble</button>
                         <button id="startAnyway" title="Already scrambled it your own way? Start from here.">I scrambled it myself</button>
                     </div>
-                    <p class="note">Follow the scramble on your cube. Moves turn green as you do them. When it's
+                    <p class="note">Hold your cube <b>white on top, green facing you</b>. Moves turn green as you do them. When it's
                         scrambled, the timer starts on your first turn and stops when the cube is solved.</p>
                 </div>
                 <div class="card" id="resultCard" style="display:none">
@@ -232,15 +287,40 @@
         <div class="recon" id="replayRecon"></div>
     </dialog>
 
+    <dialog id="addressDialog">
+        <form id="addressForm">
+            <h2>What's your cube's address?</h2>
+            <p class="field-error" id="addressWrong"></p>
+            <p><b id="addressName"></b> scrambles its messages using its own Bluetooth address, and your browser won't tell
+                this page what that is. You only need to do this once.</p>
+            <p><b>Easiest: let the browser read it</b> (computer or Android)</p>
+            <ol>
+                <li>Copy <code>chrome://flags/#enable-experimental-web-platform-features</code> into a new tab's address bar
+                    (<code>edge://flags/…</code> in Edge).</li>
+                <li>Set it to <b>Enabled</b> and press <b>Relaunch</b>.</li>
+                <li>Come back here and connect again.</li>
+            </ol>
+            <p><b>Or type it in.</b> On Windows or Android, open <code>chrome://bluetooth-internals/#devices</code> in a new
+                tab, press <b>Start Scan</b> and find your cube's name. The GAN app may also show it as the "MAC address".</p>
+            <label for="addressInput">Address (like AB:12:CD:34:EF:56)</label>
+            <input type="text" id="addressInput" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <p class="field-error" id="addressError" role="alert"></p>
+            <div class="row">
+                <button class="primary" type="submit">Connect</button>
+                <button type="button" id="addressCancel">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
     <script type="module">
         import "./js/nav.js";
         import { Cube, normalOf, rotationToBottom, identifyLastLayer, simplifyMoves, invertMoves, splitAlg,
             randomMoveScramble, faceletsToPattern, parseMove, SOLVED } from "./js/cube-engine.js";
         import { OLL_ALGS, PLL_ALGS, OLL_NICKNAMES } from "./js/cube-algs.js";
         import { checkAchievements, formatTime, bestAverage } from "./js/progress.js";
+        import { connectGan, parseAddress, fairTimes } from "./js/gan-cube.js";
 
         const CUBING = "https://cdn.cubing.net/v0/js/cubing/";
-        const GAN_LIB = "https://cdn.jsdelivr.net/npm/gan-web-bluetooth@3.0.2/+esm";
         const $ = (id) => document.getElementById(id);
 
         let randomScrambleForEvent = null;
@@ -385,6 +465,7 @@
                 moves: [],
                 cross: null, f2l: null, oll: null,
                 crossFace: null, f2lState: null, ollState: null,
+                missed: false, // the cube lost a turn on the way, so the move list has a gap
             };
             setPhase("solving");
             $("ph-cross").classList.add("active");
@@ -439,9 +520,17 @@
 
         function finishSolve(t) {
             cancelAnimationFrame(frame);
-            markPhase("pll", solve.oll.t, t);
             const moves = solve.moves;
-            const ms = t - solve.start;
+            // Swap "when each turn reached us" for "when it really happened", then redo the splits.
+            const times = fairTimes(moves);
+            for (const step of [solve.cross, solve.f2l, solve.oll]) step.t = times[Math.max(step.n - 1, 0)];
+            solve.start = 0;
+            t = times[times.length - 1];
+            markPhase("cross", 0, solve.cross.t);
+            markPhase("f2l", solve.cross.t, solve.f2l.t);
+            markPhase("oll", solve.f2l.t, solve.oll.t);
+            markPhase("pll", solve.oll.t, t);
+            const ms = t;
             const phaseMoves = (a, b) => b - a;
             const record = {
                 date: Date.now(),
@@ -462,15 +551,16 @@
                 },
                 crossMoves: solve.cross.n,
                 crossFace: solve.crossFace,
-                ollSkip: solve.oll.n === solve.f2l.n,
-                pllSkip: solve.oll.n === moves.length,
+                ollSkip: !solve.missed && solve.oll.n === solve.f2l.n,
+                pllSkip: !solve.missed && solve.oll.n === moves.length,
                 ollCase: null,
                 pllCase: null,
                 setup: solve.setup.join(" "),
                 solution: moves.map((m) => m.m).join(" "),
             };
-            if (!record.ollSkip) record.ollCase = nameCase(solve.f2lState, OLL_ALGS, "oll");
-            if (!record.pllSkip) record.pllCase = nameCase(solve.ollState, PLL_ALGS, "pll");
+            if (solve.missed) record.missed = true;
+            if (!solve.missed && !record.ollSkip) record.ollCase = nameCase(solve.f2lState, OLL_ALGS, "oll");
+            if (!solve.missed && !record.pllSkip) record.pllCase = nameCase(solve.ollState, PLL_ALGS, "pll");
 
             $("time").textContent = formatTime(ms);
             $("timerMsg").textContent = "Solved! 🎉 Do the next scramble to go again";
@@ -484,7 +574,8 @@
         }
 
         // ---------- Every move from any source ends up here ----------
-        function onMove(move, t = performance.now()) {
+        // t: when it reached us. cubeTime: the cube's own clock, if it has one.
+        function onMove(move, t = performance.now(), cubeTime = null) {
             try {
                 parseMove(move);
             } catch {
@@ -500,7 +591,7 @@
                 }
             }
             if (phase === "solving") {
-                solve.moves.push({ m: move, t });
+                solve.moves.push({ m: move, t, c: cubeTime });
                 checkPhases(t);
                 if (tracked.isSolved()) finishSolve(t);
                 return;
@@ -521,7 +612,7 @@
             tracked = new Cube();
             sinceSolved = [];
             resetMirror([]);
-            if (conn?.kind === "gan") conn.api.sendCubeCommand({ type: "REQUEST_RESET" }).catch(() => {});
+            if (conn?.kind === "gan") conn.api.send("REQUEST_RESET").catch(() => {});
             newScramble();
         }
 
@@ -556,6 +647,7 @@
             }
         }
 
+        const MISSED_NOTE = "The cube lost a turn over Bluetooth, so there's no replay. The time is about right.";
         const tag = (text, skip) => `<span class="case-tag${skip ? " skip" : ""}">${text}</span>`;
 
         function caseTags(r) {
@@ -578,6 +670,8 @@
                     <thead><tr><th>Step</th><th class="num">Time</th><th class="num">Moves</th><th class="num">TPS</th></tr></thead>
                     <tbody>${rows}</tbody>
                 </table>`;
+            if (r.missed) $("result").insertAdjacentHTML("beforeend", `<p class="note">${MISSED_NOTE}</p>`);
+            $("replayLast").disabled = !!r.missed;
             $("replayLast").onclick = () => openReplay(r);
         }
 
@@ -593,7 +687,8 @@
                 ];
                 tr.innerHTML = cells.map((c, j) => `<td class="${j ? "num" : ""}">${c}</td>`).join("")
                     + `<td>${r.ollSkip ? "OLL skip" : (r.ollCase || "").replace(/ ·.*/, "")}${r.pllSkip ? " · PLL skip" : r.pllCase ? " · " + r.pllCase : ""}</td>`;
-                tr.addEventListener("click", () => openReplay(r));
+                if (r.missed) tr.title = MISSED_NOTE;
+                else tr.addEventListener("click", () => openReplay(r));
                 body.append(tr);
             });
 
@@ -647,6 +742,9 @@
         $("replayDialog").addEventListener("close", () => hasTwisty && replayPlayer.pause());
 
         // ---------- Keyboard cube ----------
+        // Off while a real cube is connected, so a stray key press can't put the screen out of step.
+        let conn = null; // { kind: "gan" | "cubing", api }
+
         // Same layout as csTimer's virtual cube.
         const KEYS = {
             i: "R", k: "R'", j: "U", f: "U'", h: "F", g: "F'",
@@ -657,13 +755,13 @@
         for (const [key, move] of Object.entries(KEYS)) {
             const btn = document.createElement("button");
             btn.innerHTML = `${move}<small>${key.toUpperCase()}</small>`;
-            btn.addEventListener("click", () => onMove(move));
+            btn.addEventListener("click", () => conn || onMove(move));
             $("keys").append(btn);
         }
 
         document.addEventListener("keydown", (e) => {
             if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-            if (e.target.matches("input, select, textarea") || $("replayDialog").open) return;
+            if (conn || e.target.matches("input, select, textarea") || document.querySelector("dialog[open]")) return;
             const move = KEYS[e.key.toLowerCase()];
             if (move) {
                 e.preventDefault();
@@ -672,13 +770,39 @@
         });
 
         // ---------- Bluetooth ----------
-        let conn = null; // { kind: "gan" | "cubing", api }
+
+        let connecting = false;
 
         function setStatus(text, state) {
             $("statusText").textContent = text;
             $("dot").className = "dot " + (state || "");
             $("disconnect").disabled = !conn;
+            $("keyboardCard").style.display = conn ? "none" : "";
+            const canConnect = !!navigator.bluetooth && !conn && !connecting;
+            $("connectGan").disabled = !canConnect;
+            $("connectOther").disabled = !canConnect;
         }
+
+        // ---------- Connection report ----------
+        const reportLines = [];
+        function log(text) {
+            reportLines.push(`${(performance.now() / 1000).toFixed(1)}s ${text}`);
+            if (reportLines.length > 200) reportLines.splice(20, 1); // keep the start: that's how it connected
+            $("report").textContent = reportLines.join("\n");
+        }
+        log(navigator.userAgent);
+        log(`Bluetooth: ${navigator.bluetooth ? "yes" : "no"}, https: ${window.isSecureContext ? "yes" : "no"}`);
+
+        $("copyReport").addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText($("report").textContent);
+                $("copyReport").textContent = "Copied ✓";
+            } catch {
+                getSelection().selectAllChildren($("report"));
+                $("copyReport").textContent = "Selected: now copy it";
+            }
+            setTimeout(() => ($("copyReport").textContent = "Copy report"), 2500);
+        });
 
         if (!navigator.bluetooth) {
             $("connectGan").disabled = true;
@@ -692,12 +816,14 @@
             if (facelets === tracked.toString()) return;
             tracked = new Cube(facelets);
             sinceSolved = [];
+            const synced = tracked;
             if (facelets === SOLVED) {
                 resetMirror([]);
             } else {
                 try {
                     const solution = await solveFacelets(facelets);
-                    sinceSolved = invertMoves(solution);
+                    if (tracked !== synced) return; // synced again while we were working this out
+                    sinceSolved = [...invertMoves(solution), ...sinceSolved]; // plus any turns made meanwhile
                     resetMirror(sinceSolved);
                 } catch (err) {
                     console.error(err);
@@ -718,60 +844,146 @@
             return splitAlg(alg.toString());
         }
 
+        // Newer GAN cubes report how they look about once a second. A report can briefly disagree with us
+        // while a turn is still on its way, so only believe a difference that lasts while the cube is still.
+        let lastMoveAt = 0;
+        let differentSince = null;
+
+        function checkAgainstCube(facelets) {
+            const now = performance.now();
+            if (facelets === tracked.toString()) {
+                differentSince = null;
+                return;
+            }
+            if (differentSince === null || differentSince < lastMoveAt) differentSince = now;
+            if (now - differentSince < 900 || now - lastMoveAt < 1500) {
+                // Look again shortly (older cubes only report when asked).
+                setTimeout(() => conn?.kind === "gan" && conn.api.send("REQUEST_FACELETS").catch(() => {}), 950);
+                return;
+            }
+            differentSince = null;
+            log(`a turn went missing while ${phase}: matched the screen to the cube again`);
+            if (phase !== "solving") {
+                syncFromFacelets(facelets);
+                return;
+            }
+            // Mid-solve: carry on from how the cube really looks, so the clock can still stop.
+            tracked = new Cube(facelets);
+            solve.missed = true;
+            checkPhases(lastMoveAt);
+            if (tracked.isSolved()) {
+                resetMirror([]);
+                finishSolve(lastMoveAt);
+            }
+        }
+
+        function askAddress(name, wasWrong) {
+            const dialog = $("addressDialog");
+            $("addressName").textContent = name;
+            $("addressWrong").textContent = wasWrong ? "That address didn't work. Check it and try again." : "";
+            $("addressError").textContent = "";
+            return new Promise((resolve) => {
+                let answer = null;
+                $("addressForm").onsubmit = (e) => {
+                    e.preventDefault();
+                    answer = parseAddress($("addressInput").value);
+                    if (answer) dialog.close();
+                    else $("addressError").textContent = "That should be 12 letters and numbers, using only 0-9 and A-F.";
+                };
+                $("addressCancel").onclick = () => dialog.close();
+                dialog.onclose = () => resolve(answer);
+                dialog.showModal();
+                $("addressInput").focus();
+            });
+        }
+
+        // Closing the picker without choosing isn't an error worth showing.
+        function connectFailed(err) {
+            console.error(err);
+            log(`failed: ${err.name || "Error"}: ${err.message || err}`);
+            conn = null;
+            setStatus(err.name === "NotFoundError" ? "No cube picked. Using keyboard cube"
+                : `Couldn't connect: ${err.message || err}. Using keyboard cube`, "virtual");
+        }
+
         $("connectGan").addEventListener("click", async () => {
+            connecting = true;
             try {
                 setStatus("Connecting… pick your cube in the pop-up");
-                const { connectGanCube } = await import(GAN_LIB);
-                const api = await connectGanCube(async (device, isFallbackCall) => {
-                    if (!isFallbackCall) return null; // let the library find the address itself first
-                    return prompt("Your browser couldn't read the cube's address automatically.\n" +
-                        "Type the cube's MAC address (shown in the GAN app, like AB:12:CD:34:EF:56):");
-                });
+                const api = await connectGan({ askAddress, onStatus: (text) => setStatus(text), log });
                 conn = { kind: "gan", api };
-                setStatus(`Connected: ${api.deviceName}`, "on");
+                connecting = false;
+                differentSince = null;
+                let battery = "";
+                const show = () => setStatus(`Connected: ${api.name}${battery}`, "on");
+                show();
+                let missedReports = 0;
                 api.events$.subscribe((event) => {
-                    if (event.type === "MOVE") onMove(event.move);
-                    else if (event.type === "FACELETS" && phase !== "solving") syncFromFacelets(event.facelets);
-                    else if (event.type === "BATTERY") setStatus(`Connected: ${api.deviceName} · battery ${event.batteryLevel}%`, "on");
-                    else if (event.type === "DISCONNECT") {
+                    if (event.type === "MOVE") {
+                        if (event.localTimestamp === null) log(`recovered a lost turn (${++missedReports} so far)`);
+                        lastMoveAt = performance.now();
+                        onMove(event.move, lastMoveAt, event.cubeTimestamp);
+                    } else if (event.type === "FACELETS") checkAgainstCube(event.facelets);
+                    else if (event.type === "BATTERY") {
+                        if (!battery) log(`battery ${event.batteryLevel}%`);
+                        battery = ` · battery ${event.batteryLevel}%` + (event.batteryLevel <= 15 ? " (charge me!)" : "");
+                        show();
+                    } else if (event.type === "HARDWARE") {
+                        log(`model ${event.hardwareName}, hardware ${event.hardwareVersion}, software ${event.softwareVersion}`);
+                    } else if (event.type === "DISCONNECT") {
+                        log("disconnected");
+                        if (conn?.api !== api) return;
                         conn = null;
-                        setStatus("Disconnected - using keyboard cube", "virtual");
+                        setStatus("Disconnected. Turn a side to wake the cube, then connect again", "virtual");
+                        if (phase === "solving") {
+                            cancelAnimationFrame(frame);
+                            solve = null;
+                            newScramble();
+                        }
                     }
                 });
-                await api.sendCubeCommand({ type: "REQUEST_FACELETS" });
-                await api.sendCubeCommand({ type: "REQUEST_BATTERY" });
+                syncFromFacelets(api.first.facelets);
+                for (const request of ["REQUEST_HARDWARE", "REQUEST_BATTERY"]) {
+                    await api.send(request).catch((err) => log(`${request} failed: ${err.message}`));
+                }
             } catch (err) {
-                console.error(err);
-                conn = null;
-                setStatus(`Couldn't connect (${err.message || err}). Using keyboard cube.`, "virtual");
+                connecting = false;
+                connectFailed(err);
             }
         });
 
         $("connectOther").addEventListener("click", async () => {
+            connecting = true;
             try {
                 setStatus("Connecting… pick your cube in the pop-up");
                 const { connectSmartPuzzle } = await import(CUBING + "bluetooth");
                 const api = await connectSmartPuzzle();
                 conn = { kind: "cubing", api };
+                connecting = false;
+                log(`connected (other cube): ${api.name()}`);
                 api.addAlgLeafListener((e) => onMove(e.latestAlgLeaf.toString()));
                 setStatus(`Connected: ${api.name() || "smart cube"} - if your cube isn't solved, solve it and press "My cube is solved now"`, "on");
                 markSolved();
             } catch (err) {
-                console.error(err);
-                conn = null;
-                setStatus(`Couldn't connect (${err.message || err}). Using keyboard cube.`, "virtual");
+                connecting = false;
+                connectFailed(err);
             }
         });
 
         $("disconnect").addEventListener("click", async () => {
+            const { api } = conn;
+            conn = null;
+            setStatus("Keyboard cube", "virtual");
+            if (phase === "solving") {
+                cancelAnimationFrame(frame);
+                solve = null;
+                newScramble();
+            }
             try {
-                if (conn?.kind === "gan") await conn.api.disconnect();
-                else conn?.api.disconnect();
+                await api.disconnect();
             } catch (err) {
                 console.error(err);
             }
-            conn = null;
-            setStatus("Keyboard cube", "virtual");
         });
 
         // ---------- Start ----------

@@ -204,7 +204,7 @@ How it was checked, with cubing.js's Megaminx in Node:
 
 | Button | Works with |
 |---|---|
-| **Connect GAN cube** | GAN cubes (GAN356 i Carry / i Carry 2 / i3, GAN12 ui, GAN14 ui...), MoYu AI 2023, Monster Go 3Ai. Uses the [gan-web-bluetooth](https://github.com/afedotov/gan-web-bluetooth) library. |
+| **Connect GAN cube** | GAN cubes using GAN's Gen2, Gen3 or Gen4 Bluetooth protocol (i Carry, i3, i4, 12 ui, 14 ui, 16 ui...), MoYu AI 2023, Monster Go 3Ai. The **GAN i5** should use Gen4 like the i4, but hasn't been tested with a real cube yet. |
 | **Connect other smart cube** | GoCube, Rubik's Connected, Giiker, older GAN cubes. Uses cubing.js's Bluetooth support. |
 | **Keyboard cube** (always on) | No smart cube needed. Turn the cube with csTimer's keys (I/K = R/R', J/F = U/U', H/G = F/F', D/E = L/L', S/L = D/D', W/O = B/B', ; A = y y', T B = x x', P Q = z z') or tap the buttons. |
 
@@ -213,14 +213,21 @@ How it was checked, with cubing.js's Megaminx in Node:
 - **Syncing:** a GAN cube reports what it looks like when it connects, so the screen matches even if
   it's scrambled. Other cubes assume they're solved when they connect. If the screen and your cube ever
   disagree, solve the cube and press **My cube is solved now**.
-- **Mac address prompt:** some browsers can't read a GAN cube's address automatically. The page then
-  asks for it; it's shown in the GAN app.
+- **The cube's address:** GAN cubes encrypt their messages using their own Bluetooth (MAC) address, which browsers
+  hide. The page reads it from the cube's radio adverts if Chrome's *experimental web platform features* flag is on,
+  otherwise it asks, and explains how to find it. It's remembered per cube.
+- **Missed turns:** lost turns are fetched from the cube's own history. If one is gone for good, the screen is matched
+  to the cube again, and the clock still stops (that solve has no replay).
+- **Connection report:** the page keeps a log for fixing problems (model, protocol, lost turns), without the address.
+- **No backend:** the browser talks straight to the cube, so nothing needs a server. The page must be on `https://` or `localhost`.
 
 ### A solve
 
-1. Follow the scramble. Moves turn green as you do them. A wrong move shows **"Oops! Undo with: ..."**.
+1. Hold the cube white on top, green in front, and follow the scramble. Moves turn green as you do them. A wrong move shows **"Oops! Undo with: ..."**.
    Already scrambled some other way? Press **I scrambled it myself**.
 2. When it's scrambled, the timer starts on your first turn and stops by itself when the cube is solved.
+   Bluetooth delivers turns up to about 0.1s late, so the final time comes from the cube's own clock, corrected
+   against the computer's (the same idea csTimer uses).
 3. The page watches the cube during the solve and marks each CFOP step as it happens:
    - **Cross:** the first face to get a finished cross (any colour; colour-neutral cubers welcome).
    - **F2L:** the first two layers under that cross are done.
@@ -281,6 +288,7 @@ Everything is stored in the browser's `localStorage`. Nothing is sent anywhere.
 | `cubeLabBestStreak` | Best "Name that move!" streak |
 | `cubeLabAlgStatus` | Not started / Learning / Learned for each case |
 | `cubeLabSmartSolves` | Smart Cube solves (times, splits, cases, moves for replays) |
+| `cubeLabGanAddresses` | The Bluetooth address of each GAN cube that has connected |
 | `skewbBestStreak` | Best Skewb "Name that move!" streak |
 | `megaminxBestStreak` | Best Megaminx "Name that move!" streak |
 | `cubeLabFingerTrickBest` | Best 6-times challenge time and TPS for each Finger Tricks trigger |
@@ -301,6 +309,8 @@ Clearing site data or using a different browser/device starts fresh.
 | `js/progress.js` | XP, levels, achievements, world-rank lookups, achievement pop-ups |
 | `js/wca-ranks.js` | The world ranking table |
 | `js/skewb-method.js` | The Skewb beginner method and coach: a small Skewb model built from cubing.js's, step checks, hints, and a white-layer search |
+| `js/gan-cube.js` | Finds and connects to GAN cubes, handles their address, works out fair times (checked by `tools/check-gan-cube.mjs`, which uses the pretend cube in `tools/fake-gan-cube.mjs`) |
+| `js/vendor/gan-protocol.js` | GAN's encrypted message formats, bundled from [smartcube-web-bluetooth](https://github.com/poliva/smartcube-web-bluetooth) (MIT) |
 | `js/nav.js` | The shared top menu |
 | `css/site.css` | Shared styles for the newer pages |
 

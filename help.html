@@ -274,14 +274,24 @@
             <h3>Connecting a smart cube</h3>
             <ol>
                 <li>Use <b>Chrome or Edge</b> on a computer or an Android phone (not iPhone or iPad).</li>
-                <li>Turn the cube on (give it a twist) and make sure it isn't connected to its own app.</li>
-                <li>Press <span class="btn-name">Connect GAN cube</span> for GAN, MoYu AI or Monster Go cubes, or
+                <li>Charge the cube, turn a side to wake it, and close its own app on every phone and tablet nearby.</li>
+                <li>Press <span class="btn-name">Connect GAN cube</span> for GAN (like the GAN i5), MoYu AI or Monster Go cubes, or
                     <span class="btn-name">Connect other smart cube</span> for GoCube, Rubik's Connected or Giiker.</li>
-                <li>Pick your cube in the pop-up. The dot turns green when it's connected.</li>
+                <li>Pick your cube in the pop-up and keep turning a side while it connects. The dot turns green when it's ready.</li>
                 <li>If the cube on screen doesn't match your real cube, solve your real cube and press
                     <span class="btn-name">My cube is solved now</span>.</li>
             </ol>
-            <p class="note">If a GAN cube asks for a "MAC address", open the GAN app: it's shown in the cube's info, like AB:12:CD:34:EF:56.</p>
+            <h3 id="address">If it asks for the cube's address</h3>
+            <p>GAN cubes scramble their messages using their own Bluetooth address, and most browsers hide it. You only have to
+                sort this out once per cube. Do <b>one</b> of these:</p>
+            <ul>
+                <li><b>Let the browser read it (easiest).</b> Copy <code>chrome://flags/#enable-experimental-web-platform-features</code>
+                    into a new tab's address bar (<code>edge://flags/…</code> in Edge), choose <b>Enabled</b>, press <b>Relaunch</b>,
+                    then connect again. This doesn't work on Chromebooks or Linux.</li>
+                <li><b>Type it in.</b> It looks like AB:12:CD:34:EF:56. On Windows or Android, open
+                    <code>chrome://bluetooth-internals/#devices</code>, press <b>Start Scan</b> and find your cube's name.
+                    The GAN app may also show it as the "MAC address".</li>
+            </ul>
             <h3>Keyboard cube</h3>
             <p>No smart cube? Turn the virtual cube with your keyboard (the same keys as csTimer), or tap the buttons:</p>
             <div class="table-wrap">
@@ -296,10 +306,11 @@
             </div>
             <h3>Doing a solve</h3>
             <ol>
+                <li>Start with the cube solved. Hold it with <b>white on top and green facing you</b>.</li>
                 <li>Do the scramble. Moves turn <b style="color:#2f9e44">green</b> as you do them. If you turn the wrong way,
                     it says <b>"Oops! Undo with: …"</b>. Do those moves and carry on.</li>
                 <li>When it says <b>Scrambled!</b>, the timer starts on your first turn. No buttons needed.</li>
-                <li>It stops by itself when the cube is solved.</li>
+                <li>Solve it, holding it any way you like. The clock stops on your last turn, so no time is lost reaching for a key.</li>
             </ol>
             <p>Scrambled it your own way? Press <span class="btn-name">I scrambled it myself</span>.</p>
             <h3>What the results mean</h3>
@@ -490,11 +501,14 @@
             <ul>
                 <li>Twist the cube to wake it up, and close its own app (a cube can only talk to one thing at a time).</li>
                 <li>Make sure Bluetooth is turned on for the computer or phone.</li>
-                <li>Try the other connect button: some GAN cubes work with either one.</li>
+                <li>Asked for an address? See <a href="#address">If it asks for the cube's address</a>.</li>
+                <li>Still stuck? On the Smart Cube page open <b>Connection report</b>, press
+                    <span class="btn-name">Copy report</span> and send it to whoever looks after the site.</li>
             </ul>
 
             <h3>The screen cube doesn't match my real cube</h3>
-            <p>A move may have been missed. Solve your real cube, then press <span class="btn-name">My cube is solved now</span>.</p>
+            <p>A move may have been missed. GAN cubes usually fix this by themselves if you stop turning for a couple of seconds.
+                If not, solve your real cube, then press <span class="btn-name">My cube is solved now</span>.</p>
 
             <h3>The camera won't turn on</h3>
             <ul>
