@@ -19,7 +19,6 @@ Pages, or run it on your own computer (see [Running the site](#running-the-site)
 | 📡 `smartcube.html` | **Smart Cube**: Bluetooth smart cubes such as the GAN i4 (or keyboard), automatic timing, CFOP splits, case recognition, replays | [CUBE_LAB.md](CUBE_LAB.md) |
 | 🤖 `solver.html` | **Solver**: scan a cube with the camera, get a ~20 move solution | [CUBE_LAB.md](CUBE_LAB.md) |
 | 🏆 `trophies.html` | **Trophies**: XP, achievements, world ranking vs real WCA results | [CUBE_LAB.md](CUBE_LAB.md) |
-| 🎵 `spotify-to-apple-music/` | Converts Spotify playlist exports to Apple Music playlists (Node.js) | [its CLAUDE.md](spotify-to-apple-music/CLAUDE.md) |
 
 Start at the home page (`index.html`, the site's front page on GitHub Pages). Every cube page has the same
 big menu at the top (Home · Timer · Alg Trainer · Finger Tricks · Skewb · Megaminx · Smart Cube · Solver · Trophies · Help · Tetris),
